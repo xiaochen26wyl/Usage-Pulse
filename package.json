@@ -9,6 +9,7 @@
     "url": "https://github.com/xiaochen26wyl/Usage-Pulse.git"
   },
   "scripts": {
+    "dev": "node scripts/tauri-dev.mjs",
     "tauri:dev": "node scripts/tauri-dev.mjs",
     "gen:rust-i18n": "tsx scripts/gen-rust-i18n.ts",
     "tauri:check": "cargo check --manifest-path src-tauri/Cargo.toml",

@@ -571,9 +571,17 @@ fn refusal(service: &str, reason: &str, detail: Option<String>, db_rows: usize) 
 }
 
 fn trash_all(files: &[&HistoryFile]) -> (usize, usize) {
+    // macOS 預設經 Finder（Apple Event），未授權「自動化」時每檔都失敗；改用 NSFileManager。
+    #[allow(unused_mut)]
+    let mut context = trash::TrashContext::default();
+    #[cfg(target_os = "macos")]
+    {
+        use trash::macos::{DeleteMethod, TrashContextExtMacos};
+        context.set_delete_method(DeleteMethod::NsFileManager);
+    }
     let mut trashed = 0;
     for file in files {
-        if trash::delete(&file.path).is_ok() {
+        if context.delete(&file.path).is_ok() {
             trashed += 1;
         }
     }
