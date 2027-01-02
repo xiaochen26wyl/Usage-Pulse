@@ -4,7 +4,7 @@
 //
 //  - Activity. Whether the CLI has done anything since we last looked is a file
 //    mtime, not a network call. Knowing it is idle lets the monitor skip a poll
-//    instead of asking Anthropic the same question every ten minutes.
+//    instead of asking Anthropic the same question every two minutes.
 //  - Ground truth for a lockout. When a request is really rate-limited the CLI
 //    records a `quotaLimits` object on that line with the rejection and the
 //    window's real `resetsAt`. That corroborates "quota used up" without a request.

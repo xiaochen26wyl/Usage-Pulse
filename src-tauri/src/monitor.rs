@@ -18,13 +18,8 @@ use crate::{
     time::{iso_from_ms, now_iso, now_ms, parse_iso_ms},
 };
 
-// Polling cadence: Cursor 15 minutes, 10 once a window runs low; Claude and Codex
-// each have one fixed cadence.
-const FAST_POLL_THRESHOLD_PERCENT: f64 = 20.0;
-const FAST_POLL: Duration = Duration::from_secs(10 * 60);
-const NORMAL_POLL: Duration = Duration::from_secs(15 * 60);
-const CLAUDE_POLL: Duration = Duration::from_secs(5 * 60);
-const CODEX_POLL: Duration = Duration::from_secs(60);
+// One fixed polling cadence for Cursor, Claude Code and Codex.
+const POLL_INTERVAL: Duration = Duration::from_secs(2 * 60);
 // Slack after the 5-hour window's reset time, so the wake-up read lands on the new window.
 const RESET_WAKE_MARGIN_MS: i64 = 5_000;
 // Mirrors EXPIRING_SOON_MS in src/shared/credential-utils.ts.
@@ -35,7 +30,7 @@ pub const SERVICES: [&str; 3] = ["cursor", "claude", "codex"];
 // the credential sweep's self-heal) funnels through it, so no combination of triggers can
 // become a burst of API traffic. Deliberate user actions, a credential the user just
 // supplied and the single-shot confirmation re-read pass it; each is bounded by construction.
-const MIN_CLAUDE_FETCH_GAP_MS: i64 = 5 * 60_000;
+const MIN_CLAUDE_FETCH_GAP_MS: i64 = 2 * 60_000;
 // How far back to look in the CLI's own logs when corroborating a lockout. Wider than the
 // 5-hour window so a rejection recorded at its start is still in scope.
 const CLI_LOG_LOOKBACK_MS: i64 = 6 * 60 * 60_000;
@@ -377,18 +372,6 @@ pub fn enabled_setting(service: &str) -> &'static str {
     }
 }
 
-fn next_delay(service: &str, snapshot: &Value, settings: &SettingsState) -> Duration {
-    if service == "codex" {
-        return CODEX_POLL;
-    }
-    if service == "claude" {
-        return CLAUDE_POLL;
-    }
-    let windows: Vec<Value> = snapshot["windows"].as_array().cloned().unwrap_or_default();
-    let low = watched(service, &windows, settings).iter().any(|(remaining, _)| *remaining <= FAST_POLL_THRESHOLD_PERCENT);
-    if low { FAST_POLL } else { NORMAL_POLL }
-}
-
 /// How long to sit out when a trusted Claude reading says the 5-hour window is used up
 /// and its reset is still ahead: nothing can change before then, so no request is made.
 /// Anything else (quota left, reset missing or already past, untrusted reading) is `None`.
@@ -414,10 +397,10 @@ fn exhausted_session_has_reset(snapshot: &Value, now: i64) -> bool {
 
 /// Delay after a Claude reading: held until the 5-hour reset when the lockout is real
 /// (the CLI's own log confirms it), the regular cadence otherwise.
-async fn claude_next_delay(snapshot: &Value, settings: &SettingsState) -> Duration {
+async fn claude_next_delay(snapshot: &Value) -> Duration {
     match session_hold_delay(snapshot, now_ms()) {
         Some(hold) if corroborated_by_cli_log(snapshot).await => hold,
-        _ => next_delay("claude", snapshot, settings),
+        _ => POLL_INTERVAL,
     }
 }
 
@@ -448,12 +431,12 @@ pub fn start(app: &AppHandle) {
                         check_service(&app, service, Trigger::Scheduled).await
                     };
                     if service == "claude" {
-                        claude_next_delay(&snapshot, &settings).await
+                        claude_next_delay(&snapshot).await
                     } else {
-                        next_delay(service, &snapshot, &settings)
+                        POLL_INTERVAL
                     }
                 } else {
-                    NORMAL_POLL
+                    POLL_INTERVAL
                 };
                 crate::schedule::sleep_for(delay).await;
             }
@@ -669,7 +652,7 @@ mod tests {
 
     #[test]
     fn the_scheduled_claude_cadence_is_not_throttled_by_the_request_floor() {
-        assert_eq!(CLAUDE_POLL.as_millis() as i64, MIN_CLAUDE_FETCH_GAP_MS);
+        assert_eq!(POLL_INTERVAL.as_millis() as i64, MIN_CLAUDE_FETCH_GAP_MS);
     }
 
     #[test]

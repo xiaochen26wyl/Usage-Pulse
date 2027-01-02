@@ -118,19 +118,18 @@ Usage-Pulse deliberately keeps its request volume to Anthropic low.
   fetch, the request is skipped entirely. The next tick still uses the normal
   schedule — the old idle stretch (`claudeIdleIntervalMinutes`, default 30 min)
   was removed.
-- **Schedule.** Automatic polls run every 15 minutes (`NORMAL_POLL_INTERVAL_MS`).
-  Once any of a service's windows is at or below 20% remaining, that service
-  tightens to 10 minutes (`FAST_POLL_INTERVAL_MS`).
+- **Schedule.** Automatic polls run every 2 minutes (`POLL_INTERVAL` in
+  [monitor.rs](../src-tauri/src/monitor.rs)) for Cursor, Claude Code and Codex alike.
 - **A single rate floor.** Every automatic trigger — the schedule, the credential
-  sweep's self-heal, a rotation — passes through one minimum gap (5 minutes,
+  sweep's self-heal, a rotation — passes through one minimum gap (2 minutes,
   `MIN_CLAUDE_FETCH_GAP_MS`). Only an explicit user action and the single-shot
   confirmation re-read may pass.
 - **Local corroboration first (always on).** When a held alert needs a second
   opinion, the CLI's own `quotaLimits` records are consulted before any request
   is made; a rejection recorded for the same window settles it for free. This
   is built-in, not a setting.
-- **Why this hasn't been shortened.** `https://api.anthropic.com/api/oauth/usage`
-  — the exact endpoint Usage-Pulse calls — is the subject of two open issues on
+- **Rate-limit risk of the 2-minute cadence.** `https://api.anthropic.com/api/oauth/usage`
+  — the exact endpoint Usage-Pulse calls — is the subject of two issues on
   `anthropics/claude-code`
   ([#31021](https://github.com/anthropics/claude-code/issues/31021),
   [#31637](https://github.com/anthropics/claude-code/issues/31637)): it returns
@@ -139,22 +138,20 @@ Usage-Pulse deliberately keeps its request volume to Anthropic low.
   off to 5-minute retries. The community's rough safe floor is ~180 seconds,
   and only with the `User-Agent: claude-code/` header set — which
   [claude.rs](../src-tauri/src/collectors/claude.rs) already sends.
-  Anthropic closed both issues "not planned" with no official guidance. Given
-  that, the current 15/10-minute schedule plus the 5-minute
-  `MIN_CLAUDE_FETCH_GAP_MS` floor is already more conservative than the
-  community-observed minimum, so it is being kept as-is rather than tightened.
+  Anthropic closed both issues "not planned" with no official guidance. The
+  2-minute schedule and `MIN_CLAUDE_FETCH_GAP_MS` floor are below that
+  community-observed figure, so 429s are more likely; the CLI-activity gate and
+  the hold until the 5-hour reset still cut requests.
 - **Cursor is not held to the same floor.** `api2.cursor.sh`'s
   `DashboardService/GetCurrentPeriodUsage` is an internal, undocumented RPC the
   Cursor IDE itself uses — unrelated to Cursor's public Team/Admin API docs at
   cursor.com/docs/api — so there is no official rate-limit number to check it
-  against. Cursor keeps the same 15/10-minute schedule as Claude but has no
-  minimum-gap floor and no CLI-activity gating; that remains an unforced,
-  conservative default rather than a documented requirement.
+  against. Cursor shares the 2-minute schedule but has no minimum-gap floor and
+  no CLI-activity gating.
 
 ### Codex polling
 
-Codex does not share Claude/Cursor's fast/normal schedule. It polls on a
-single fixed cadence — every minute (`CODEX_POLL_INTERVAL_MS`) — with no
+Codex shares the same fixed 2-minute cadence (`POLL_INTERVAL`), with no
 separate minimum-gap floor, since the fixed interval already is the floor.
 There is no CLI-activity gate for Codex: every tick makes a request.
 
@@ -162,7 +159,7 @@ There is no CLI-activity gate for Codex: every tick makes a request.
 - Tauri 2 (Rust) + React + TypeScript project skeleton
 - Sidecar Observer refactor (removed web session login flow)
 - Local credential detection + API quota fetching (Cursor, Claude Code, Codex)
-- Background scheduled monitoring (15 minutes normally, 10 minutes when a window is low; Codex is a fixed 1-minute cadence)
+- Background scheduled monitoring (a fixed 2-minute cadence for Cursor, Claude Code and Codex)
 - Desktop notifications (quota change / low quota / reset alerts)
 - Timed alarm: an always-on-top popup in the top-right corner when due (Cursor period end / Claude and Codex window reset / Claude subscription renewal)
 - Four-language UI (Traditional Chinese / English / Japanese / Korean), switchable in Settings
@@ -443,16 +440,16 @@ Usage-Pulse 刻意把送往 Anthropic 的請求次數壓到最低。
 - **活動驅動輪詢**：Claude Code 不跑固定 interval，而是每次 tick 後自行重排。若 CLI 的 session 紀錄與憑證自上次抓取以來都沒有
   動靜，就**完全跳過**這次請求。下一次 tick 仍用一般排程——舊的閒置拉長
   （`claudeIdleIntervalMinutes`，預設 30 分鐘）已刪除。
-- **排程**：自動輪詢一般每 15 分鐘（`NORMAL_POLL_INTERVAL_MS`）。任一視窗 remaining
-  ≤ 20% 時，該服務收緊到 10 分鐘（`FAST_POLL_INTERVAL_MS`）。
+- **排程**：Cursor、Claude Code、Codex 的自動輪詢一律每 2 分鐘（[monitor.rs](../src-tauri/src/monitor.rs)
+  的 `POLL_INTERVAL`）。
 - **單一最小間隔**：排程、憑證掃描的自我修復、憑證輪替等所有自動觸發，都要通過同一道
-  5 分鐘的最小間隔（`MIN_CLAUDE_FETCH_GAP_MS`）；只有使用者明確操作與那一次單發的補確認
+  2 分鐘的最小間隔（`MIN_CLAUDE_FETCH_GAP_MS`）；只有使用者明確操作與那一次單發的補確認
   可以通過。
 - **先查本機再打 API（一律開啟）**：被暫緩的警告需要第二意見時，先看 CLI 自己的
   `quotaLimits` 紀錄；同一個視窗有被拒絕的紀錄就直接成立，一個請求都不用花。這是內建行為，沒有開關。
-- **為什麼沒有把這段縮短**：Usage-Pulse 打的正是
+- **2 分鐘排程的限流風險**：Usage-Pulse 打的正是
   `https://api.anthropic.com/api/oauth/usage` 這支端點，而它正是
-  `anthropics/claude-code` repo 上兩個公開 issue 的主角
+  `anthropics/claude-code` repo 上兩個 issue 的主角
   （[#31021](https://github.com/anthropics/claude-code/issues/31021)、
   [#31637](https://github.com/anthropics/claude-code/issues/31637)）：這支端點會
   很激進地回 429，社群回報連 30-60 秒的輪詢都會觸發，一旦卡住即使退避到 5 分鐘
@@ -460,27 +457,24 @@ Usage-Pulse 刻意把送往 Anthropic 的請求次數壓到最低。
   180 秒，且前提是要帶對 `User-Agent: claude-code/`——
   [claude.rs](../src-tauri/src/collectors/claude.rs) 已經在送這個
   header。這兩個 issue 都被 Anthropic 標記「not planned」關閉，官方沒有給出正式
-  的輪詢頻率建議。既然如此，目前 15/10 分鐘排程加上 5 分鐘的
-  `MIN_CLAUDE_FETCH_GAP_MS` floor 本來就比社群回報的下限更保守，這次維持原樣，
-  不調快。
+  的輪詢頻率建議。目前的 2 分鐘排程與 `MIN_CLAUDE_FETCH_GAP_MS` floor 低於社群回報的
+  這個下限，遇到 429 的機率較高；CLI 活動閘門與「5 小時額度用完等到重置」仍會減少請求。
 - **Cursor 不套用同一道 floor**：`api2.cursor.sh` 的
   `DashboardService/GetCurrentPeriodUsage` 是 Cursor IDE 自己用的內部、未公開
   RPC，跟 cursor.com/docs/api 上給 Team/Admin 用的公開 API 是兩回事，找不到任何
-  針對這支內部端點的官方頻率限制數字可以比對。Cursor 沿用跟 Claude 一樣的
-  15/10 分鐘排程，但沒有最短間隔 floor，也沒有 CLI 活動閘門；這只是一個沒有官方
-  數字背書、自我克制的預設值，這次不變動。
+  針對這支內部端點的官方頻率限制數字可以比對。Cursor 同樣走 2 分鐘排程，
+  但沒有最短間隔 floor，也沒有 CLI 活動閘門。
 
 ### Codex 輪詢
 
-Codex 不套用 Claude/Cursor 的正常/低額度雙檔排程，而是走單一固定間隔——每 1
-分鐘一次（`CODEX_POLL_INTERVAL_MS`），沒有獨立的最短間隔 floor，因為固定間隔本身
-就是 floor。Codex 沒有 CLI 活動閘門，每次 tick 都會發出請求。
+Codex 同樣走固定的 2 分鐘間隔（`POLL_INTERVAL`），沒有獨立的最短間隔 floor，因為固定
+間隔本身就是 floor。Codex 沒有 CLI 活動閘門，每次 tick 都會發出請求。
 
 ### 已完成功能
 - Tauri 2（Rust）+ React + TypeScript 專案骨架
 - Sidecar Observer 改造（移除網頁 Session 登入流程）
 - 本機憑證偵測 + API 配額抓取（Cursor、Claude Code、Codex）
-- 背景抓取與排程監控（一般 15 分鐘；視窗偏低時 10 分鐘；Codex 為固定 1 分鐘）
+- 背景抓取與排程監控（Cursor、Claude Code、Codex 固定每 2 分鐘）
 - 桌面通知（配額變化 / 低額度 / 重置提醒）
 - 到點／到期提醒：時間到點在螢幕右上角彈出置頂視窗（Cursor 為本期到期，Claude／Codex 為視窗重置，Claude 另有訂閱到期）
 - 四語介面（繁體中文／英文／日文／韓文），可在設定內切換

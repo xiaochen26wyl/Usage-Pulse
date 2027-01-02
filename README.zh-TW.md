@@ -81,7 +81,7 @@ Clone 下來後預設就會追蹤 `main` 分支。由於每次 release 都是從
 
 ## 功能行為
 
-1. 背景會定期檢查 Cursor / Claude Code / Codex 配額，並在變化時提醒你。
+1. 背景每 2 分鐘檢查一次 Cursor / Claude Code / Codex 配額，並在變化時提醒你。
 2. 低額度與配額重置提醒都可以在設定中依服務、依視窗個別開關。
 3. 兩種通知管道，可在設定中依 Cursor、Claude Code、Codex 分別勾選：App 彈窗提醒（免權限、一定生效——顯示於右上角、30 秒後自動關閉）與 LINE 通知（需要 Channel Access Token）。
 4. 支援繁體中文、英文、日文、韓文介面，可在 App 語言選單切換。

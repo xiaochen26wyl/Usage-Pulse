@@ -89,7 +89,7 @@ A pasted token is tried against your real usage before it is kept: if it can't r
 
 ## Behavior
 
-1. Checks Cursor / Claude Code / Codex quota periodically in the background and alerts you on changes.
+1. Checks Cursor / Claude Code / Codex quota every 2 minutes in the background and alerts you on changes.
 2. Low-quota and quota-reset alerts can each be toggled independently, per service and per window, in Settings.
 3. Two notification channels, chosen separately for each of Cursor, Claude Code, and Codex in Settings: an in-app popup (no OS permission needed, always works — top-right, auto-closes after 30 seconds) and LINE notifications (needs a Channel Access Token).
 4. Available in Traditional Chinese, English, Japanese, and Korean from the in-app language menu.
