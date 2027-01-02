@@ -30,9 +30,9 @@ Usage-Pulse는 Cursor, Claude Code, Codex 사용량을 모니터링하는 크로
 
 최신 빌드는 [Releases 페이지](https://github.com/xiaochen26wyl/Usage-Pulse/releases)에서 받으세요.
 
-- Apple Silicon (M1/M2/M3...): `Usage-Pulse-<version>-arm64.dmg`
-- Intel Mac: `Usage-Pulse-<version>.dmg` (또는 x64로 표기된 파일)
-- Windows x64: `Usage-Pulse.Setup.<version>.exe`
+- Apple Silicon (M1/M2/M3...): `Usage-Pulse_<version>_aarch64.dmg`
+- Intel Mac: `Usage-Pulse_<version>_x64.dmg`
+- Windows x64: `Usage-Pulse_<version>_x64-setup.exe`
 
 ### 소스에서 실행하기
 

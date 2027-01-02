@@ -30,9 +30,9 @@ Usage-Pulse 是跨平台桌面選單列工具，監控 Cursor、Claude Code 與 
 
 請至 [Releases 頁面](https://github.com/xiaochen26wyl/Usage-Pulse/releases) 取得最新版本：
 
-- Apple Silicon（M1/M2/M3...）：`Usage-Pulse-<version>-arm64.dmg`
-- Intel Mac：`Usage-Pulse-<version>.dmg`（或 x64 標示檔）
-- Windows x64：`Usage-Pulse.Setup.<version>.exe`
+- Apple Silicon（M1/M2/M3...）：`Usage-Pulse_<version>_aarch64.dmg`
+- Intel Mac：`Usage-Pulse_<version>_x64.dmg`
+- Windows x64：`Usage-Pulse_<version>_x64-setup.exe`
 
 ### 從原始碼執行
 

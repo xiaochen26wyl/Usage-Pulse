@@ -30,9 +30,9 @@ It only reads credentials you're already logged in with locally and official usa
 
 Grab the latest build from the [Releases page](https://github.com/xiaochen26wyl/Usage-Pulse/releases):
 
-- Apple Silicon (M1/M2/M3...): `Usage-Pulse-<version>-arm64.dmg`
-- Intel Mac: `Usage-Pulse-<version>.dmg` (or the x64-labeled file)
-- Windows x64: `Usage-Pulse.Setup.<version>.exe`
+- Apple Silicon (M1/M2/M3...): `Usage-Pulse_<version>_aarch64.dmg`
+- Intel Mac: `Usage-Pulse_<version>_x64.dmg`
+- Windows x64: `Usage-Pulse_<version>_x64-setup.exe`
 
 ### Run from source
 

@@ -30,9 +30,9 @@ Usage-Pulse は、Cursor・Claude Code・Codex の利用枠を監視するクロ
 
 最新版は [Releases ページ](https://github.com/xiaochen26wyl/Usage-Pulse/releases) から入手してください。
 
-- Apple Silicon（M1/M2/M3...）: `Usage-Pulse-<version>-arm64.dmg`
-- Intel Mac: `Usage-Pulse-<version>.dmg`（または x64 表記のファイル）
-- Windows x64: `Usage-Pulse.Setup.<version>.exe`
+- Apple Silicon（M1/M2/M3...）: `Usage-Pulse_<version>_aarch64.dmg`
+- Intel Mac: `Usage-Pulse_<version>_x64.dmg`
+- Windows x64: `Usage-Pulse_<version>_x64-setup.exe`
 
 ### ソースから実行
 
