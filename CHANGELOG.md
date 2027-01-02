@@ -8,6 +8,12 @@ Language / 語言：[English](#english) | [繁體中文](#繁體中文)
 
 All notable changes to Usage-Pulse are documented in this file.
 
+### [4.0.3] - 2027-01-02
+
+#### Changed
+- Cursor, Claude Code and Codex quotas are all read on a fixed 2-minute cadence (previously 10 or 15 minutes for Cursor, 5 for Claude Code, 1 for Codex).
+- Automatic Claude requests may now be 2 minutes apart instead of 5. This is below the community-observed safe interval for that endpoint, so 429 responses are more likely.
+
 ### [4.0.2] - 2026-11-13
 
 #### Changed
@@ -179,6 +185,12 @@ All notable changes to Usage-Pulse are documented in this file.
 ## 繁體中文
 
 本檔案記錄 Usage-Pulse 所有重要版本變更。
+
+### [4.0.3] - 2027-01-02
+
+#### 變更
+- Cursor、Claude Code、Codex 額度一律以固定 2 分鐘間隔讀取（原本 Cursor 為 10 或 15 分鐘、Claude Code 5 分鐘、Codex 1 分鐘）。
+- Claude 自動請求的最小間隔由 5 分鐘改為 2 分鐘，低於社群回報的端點安全間隔，遇到 429 的機率較高。
 
 ### [4.0.2] - 2026-11-13
 

@@ -1,0 +1,6 @@
+{
+  "zh": "- Cursor、Claude Code、Codex 一律改為每 2 分鐘讀取一次額度\n- Claude 用量端點限流較嚴，遇到暫時讀不到（429）的機率可能提高",
+  "en": "- Cursor, Claude Code and Codex quotas are now all read every 2 minutes\n- Claude's usage endpoint is strictly rate-limited, so temporary read failures (429) may become more likely",
+  "ja": "- Cursor、Claude Code、Codex の利用枠をすべて 2 分ごとに取得するようになりました\n- Claude の利用量エンドポイントはレート制限が厳しいため、一時的に取得できない（429）可能性が高くなる場合があります",
+  "ko": "- Cursor, Claude Code, Codex 한도를 모두 2분마다 읽도록 변경했습니다\n- Claude 사용량 엔드포인트는 요청 제한이 엄격해 일시적으로 읽지 못하는 경우(429)가 늘 수 있습니다"
+}
